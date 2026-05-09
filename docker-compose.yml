@@ -1,0 +1,14 @@
+services:
+  bigmodel-trigger:
+    build: .
+    container_name: bigmodel-trigger
+    restart: on-failure
+    environment:
+      - TZ=Asia/Shanghai
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-m", "py_compile", "/app/bigmodel_trigger.py"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
