@@ -8,10 +8,22 @@ import requests
 
 API_URL = "https://open.bigmodel.cn/api/coding/paas/v4/chat/completions"
 MODEL = "glm-5.1"
-TRIGGER_TIMES = {"08:02", "13:07", "18:12", "23:17"}
 POLL_INTERVAL_SECONDS = 60
 REQUEST_TIMEOUT_SECONDS = 30
 ENV_FILE = os.path.join(os.path.dirname(__file__), ".env")
+
+DEFAULT_TRIGGER_TIMES = {"05:02", "10:07", "15:12", "20:17"}
+
+
+def get_trigger_times() -> set[str]:
+    raw = os.getenv("TRIGGER_TIMES")
+    if not raw:
+        return DEFAULT_TRIGGER_TIMES
+    times = {t.strip() for t in raw.split(",") if t.strip()}
+    for t in times:
+        if len(t) != 5 or t[2] != ":":
+            log(f"警告: 忽略无效时间格式 '{t}'，期望格式 HH:MM")
+    return {t for t in times if len(t) == 5 and t[2] == ":"} or DEFAULT_TRIGGER_TIMES
 
 
 def load_env_file() -> None:
@@ -40,7 +52,7 @@ def get_api_key() -> str:
 
 
 def is_scheduled_time(now: datetime) -> bool:
-    return now.strftime("%H:%M") in TRIGGER_TIMES
+    return now.strftime("%H:%M") in get_trigger_times()
 
 
 def trigger_refresh(action: str = "刷新") -> bool:

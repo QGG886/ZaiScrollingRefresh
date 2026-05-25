@@ -5,6 +5,7 @@ services:
     restart: on-failure
     environment:
       - TZ=Asia/Shanghai
+      # TRIGGER_TIMES=05:02,10:07,15:12,20:17  # 可自定义，不设置则使用默认值
     env_file:
       - .env
     healthcheck:
